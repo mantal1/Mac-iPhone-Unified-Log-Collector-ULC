@@ -18,14 +18,30 @@ echo "------------------------------------------------------"
 
 # Prompt user for case and evidence numbers
 read -p "Enter Case #: " CASE
-read -p "Enter Evidence #: " EVIDENCE
+while true; do
+  read -p "Enter Evidence #: " EVIDENCE || exit 1
+  # The evidence number is used as a folder name, so it must be a valid one
+  case "$EVIDENCE" in
+    ""|.|..|*/*) echo "[!] Evidence # is required and cannot contain '/'." ;;
+    *) break ;;
+  esac
+done
 
 # Timestamp
 DATE=$(date +%F_%H%M)
 
-# Case-specific output path
-OUTDIR_BASE=~/Desktop/Case-${CASE}/Evidence-${EVIDENCE}
+# Output path: evidence number, then a fixed ULC folder
+OUTDIR_BASE=~/Desktop/${EVIDENCE}/ULC
 mkdir -p "$OUTDIR_BASE"
+
+# Never overwrite an earlier run: if this timestamp is already used in the
+# folder, add a number to it (-2, -3, ...)
+RUN_START="$DATE"
+RUN_NUM=2
+while ls "$OUTDIR_BASE" | grep -qF -- "-${DATE}"; do
+  DATE="${RUN_START}-${RUN_NUM}"
+  RUN_NUM=$((RUN_NUM + 1))
+done
 
 # Transcript filename
 LOGFILE="${CASE}-${EVIDENCE}-UnifiedLogsCollection-${DATE}.txt"

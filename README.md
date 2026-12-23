@@ -67,11 +67,13 @@ brew install libimobiledevice usbmuxd
 
 ## Outputs
 
-Each run creates a case/evidence folder on your Desktop:
+Each run saves to a `ULC` folder inside a folder named with the evidence number you enter, on your Desktop:
 
 ```
-~/Desktop/Case-[Case#]/Evidence-[Evidence#]/
+~/Desktop/[Evidence#]/ULC/
 ```
+
+The case number is not part of the folder path, but it is still used in the file names and the MD5 summary. Running the script again for the same evidence number adds new files to the same folder. If two runs start in the same minute, the later one gets `-2`, `-3`, and so on after the date, so nothing is overwritten.
 
 Inside, you’ll find:
 
