@@ -48,6 +48,7 @@ brew install libimobiledevice usbmuxd
 4. Follow the prompts:
 
    * Enter Case # and Evidence #
+   * Check the output folder shown: press Enter to use it, or type or drag in a different folder
    * Connect and unlock the iPhone
    * Approve the “Trust This Computer” prompt (Stolen Device Protection must be disabled)
 
@@ -55,23 +56,30 @@ brew install libimobiledevice usbmuxd
 
 ## What It Does
 
-* Waits for the device to connect and be trusted
+* Checks that libimobiledevice is installed
+* Waits for the device to connect and be trusted, and asks which one to use if more than one is connected
+* Records the device model, serial number, iOS version and time zone in the session log
 * Runs `log collect` and saves the `.logarchive`
 * Packages logs into a tarball (`.tar`)
-* Saves a session transcript of all terminal activity
+* Saves a session transcript of terminal activity, closed just before it is hashed so its MD5 matches the finished file
 * Saves a copy of the script itself for reproducibility
 * Generates MD5 hashes for each artifact (tarball, session log, script copy)
 * Builds a summary file containing all MD5s together
+* Warns, and exits with an error code, if `log collect` or `tar` reported an error
 
 ---
 
 ## Outputs
 
-Each run creates a case/evidence folder on your Desktop:
+Each run saves to a `ULC` folder inside a folder named with the evidence number you enter. By default this is created in the `cases` folder on your Desktop, which is created if it doesn't exist:
 
 ```
-~/Desktop/Case-[Case#]/Evidence-[Evidence#]/
+~/Desktop/cases/[Evidence#]/ULC/
 ```
+
+You can choose a different folder when the script shows the path. If the folder you choose is already named with the evidence number, `ULC` is created directly inside it.
+
+The case number is not part of the folder path, but it is still used in the file names and the MD5 summary. Running the script again for the same evidence number adds new files to the same folder. If two runs start in the same minute, the later one gets `-2`, `-3`, and so on after the date, so nothing is overwritten.
 
 Inside, you’ll find:
 
@@ -99,6 +107,7 @@ Hashes:
 [*] Creating tarball...
 [*] Saving a copy of the script...
 [*] Generating MD5 hashes...
+[*] Session log closed for hashing.
 [*] Creating summary MD5 file...
 [+] Unified log collection complete.
 ```
