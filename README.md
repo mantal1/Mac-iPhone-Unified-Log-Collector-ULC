@@ -55,13 +55,16 @@ brew install libimobiledevice usbmuxd
 
 ## What It Does
 
-* Waits for the device to connect and be trusted
+* Checks that libimobiledevice is installed
+* Waits for the device to connect and be trusted, and asks which one to use if more than one is connected
+* Records the device model, serial number, iOS version and time zone in the session log
 * Runs `log collect` and saves the `.logarchive`
 * Packages logs into a tarball (`.tar`)
 * Saves a session transcript of terminal activity, closed just before it is hashed so its MD5 matches the finished file
 * Saves a copy of the script itself for reproducibility
 * Generates MD5 hashes for each artifact (tarball, session log, script copy)
 * Builds a summary file containing all MD5s together
+* Warns, and exits with an error code, if `log collect` or `tar` reported an error
 
 ---
 
