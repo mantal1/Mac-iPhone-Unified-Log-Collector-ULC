@@ -58,7 +58,7 @@ brew install libimobiledevice usbmuxd
 * Waits for the device to connect and be trusted
 * Runs `log collect` and saves the `.logarchive`
 * Packages logs into a tarball (`.tar`)
-* Saves a session transcript of all terminal activity
+* Saves a session transcript of terminal activity, closed just before it is hashed so its MD5 matches the finished file
 * Saves a copy of the script itself for reproducibility
 * Generates MD5 hashes for each artifact (tarball, session log, script copy)
 * Builds a summary file containing all MD5s together
@@ -101,6 +101,7 @@ Hashes:
 [*] Creating tarball...
 [*] Saving a copy of the script...
 [*] Generating MD5 hashes...
+[*] Session log closed for hashing.
 [*] Creating summary MD5 file...
 [+] Unified log collection complete.
 ```

@@ -52,7 +52,12 @@ script -q "$OUTDIR_BASE/$LOGFILE" <<'EOF_SCRIPT'
 EOF_SCRIPT
 
 # Re-open log file to continue appending commands
-exec > >(tee -a "$OUTDIR_BASE/$LOGFILE") 2>&1
+# (uses a named pipe so the log can be closed before it is hashed)
+PIPE_DIR=$(mktemp -d) && mkfifo "$PIPE_DIR/log" || exit 1
+tee -a "$OUTDIR_BASE/$LOGFILE" < "$PIPE_DIR/log" &
+TEE_PID=$!
+exec 3>&1 4>&2 > "$PIPE_DIR/log" 2>&1
+rm -r "$PIPE_DIR"
 
 echo "[*] Waiting for iPhone connection..."
 UDID=""
@@ -108,8 +113,14 @@ HASH_SCRIPT="$OUTDIR_BASE/${CASE}-${EVIDENCE}-Script-${DATE}-MD5.txt"
 SUMMARY_HASH="$OUTDIR_BASE/${CASE}-${EVIDENCE}-AllArtifacts-${DATE}-MD5.txt"
 
 md5 "$TARFILE" > "$HASH_TAR"
-md5 "$OUTDIR_BASE/$LOGFILE" > "$HASH_LOG"
 md5 "$SCRIPT_COPY" > "$HASH_SCRIPT"
+
+# Close the session log before hashing it, so its MD5 matches the finished file.
+# Everything after this point is shown on screen only.
+echo "[*] Session log closed for hashing."
+exec 1>&3 2>&4 3>&- 4>&-
+wait "$TEE_PID"
+md5 "$OUTDIR_BASE/$LOGFILE" > "$HASH_LOG"
 
 # Build summary file
 echo "[*] Creating summary MD5 file: $SUMMARY_HASH"
