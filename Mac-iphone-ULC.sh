@@ -42,9 +42,16 @@ while true; do
   esac
 done
 
-# Output path: evidence number, then a fixed ULC folder, inside the folder the
-# script was run from. The examiner confirms it or gives a different folder.
-BASE="$PWD"
+# Home folder of the person running the script, also when run with sudo
+USER_HOME="$HOME"
+if [ -n "$SUDO_USER" ]; then
+  SUDO_HOME=$(eval echo "~$SUDO_USER")
+  [ -d "$SUDO_HOME" ] && USER_HOME="$SUDO_HOME"
+fi
+
+# Output path: evidence number, then a fixed ULC folder, inside Desktop/cases.
+# The examiner confirms it or gives a different folder.
+BASE="$USER_HOME/Desktop/cases"
 while true; do
   if [ "$(basename "$BASE")" = "$EVIDENCE" ]; then
     # Already in the evidence number folder, so do not add a second one
@@ -72,10 +79,10 @@ while true; do
     \'*\'|\"*\") NEW_BASE="${NEW_BASE:1:${#NEW_BASE}-2}" ;;
   esac
   case "$NEW_BASE" in
-    "~"|"~/"*) NEW_BASE="$HOME${NEW_BASE:1}" ;;
+    "~"|"~/"*) NEW_BASE="$USER_HOME${NEW_BASE:1}" ;;
   esac
   if [ -d "$NEW_BASE" ]; then
-    BASE=$(CDPATH= cd -- "$NEW_BASE" && pwd) || BASE="$PWD"
+    NEW_BASE=$(CDPATH= cd -- "$NEW_BASE" && pwd) && BASE="$NEW_BASE"
   else
     echo "[!] Folder not found: $NEW_BASE"
   fi

@@ -39,11 +39,10 @@ brew install libimobiledevice usbmuxd
    chmod +x Mac-iphone-ULC.sh
    ```
 
-3. In Terminal, go to the folder where you want the output, such as your case folder, and run the script from there with sudo:
+3. Run it with sudo:
 
    ```bash
-   cd "/path/to/case folder"
-   sudo /path/to/Mac-iphone-ULC.sh
+   sudo ./Mac-iphone-ULC.sh
    ```
 
 4. Follow the prompts:
@@ -72,13 +71,13 @@ brew install libimobiledevice usbmuxd
 
 ## Outputs
 
-Each run saves to a `ULC` folder inside a folder named with the evidence number you enter. By default this is created in the folder you run the script from:
+Each run saves to a `ULC` folder inside a folder named with the evidence number you enter. By default this is created in the `cases` folder on your Desktop, which is created if it doesn't exist:
 
 ```
-[current folder]/[Evidence#]/ULC/
+~/Desktop/cases/[Evidence#]/ULC/
 ```
 
-If that folder is already named with the evidence number, `ULC` is created directly inside it.
+You can choose a different folder when the script shows the path. If the folder you choose is already named with the evidence number, `ULC` is created directly inside it.
 
 The case number is not part of the folder path, but it is still used in the file names and the MD5 summary. Running the script again for the same evidence number adds new files to the same folder. If two runs start in the same minute, the later one gets `-2`, `-3`, and so on after the date, so nothing is overwritten.
 
