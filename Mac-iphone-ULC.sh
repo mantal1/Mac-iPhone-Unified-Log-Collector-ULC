@@ -42,12 +42,47 @@ while true; do
   esac
 done
 
+# Output path: evidence number, then a fixed ULC folder, inside the folder the
+# script was run from. The examiner confirms it or gives a different folder.
+BASE="$PWD"
+while true; do
+  if [ "$(basename "$BASE")" = "$EVIDENCE" ]; then
+    # Already in the evidence number folder, so do not add a second one
+    OUTDIR_BASE="$BASE/ULC"
+  else
+    OUTDIR_BASE="${BASE%/}/$EVIDENCE/ULC"
+  fi
+  echo "Output folder: $OUTDIR_BASE"
+  echo "Press Enter to use it, or type or drag in a different folder to save under:"
+  # No -r here: Terminal adds backslashes to dragged-in paths and read removes them
+  read NEW_BASE || exit 1
+
+  if [ -z "$NEW_BASE" ]; then
+    # Accepted: create it and make sure files can be written there
+    if mkdir -p "$OUTDIR_BASE" && TEST_FILE=$(mktemp "$OUTDIR_BASE/.write-test.XXXXXX"); then
+      rm "$TEST_FILE"
+      break
+    fi
+    echo "[!] Cannot write to that folder. Choose a different one."
+    continue
+  fi
+
+  # Allow quotes around the path, and ~ for the home folder
+  case "$NEW_BASE" in
+    \'*\'|\"*\") NEW_BASE="${NEW_BASE:1:${#NEW_BASE}-2}" ;;
+  esac
+  case "$NEW_BASE" in
+    "~"|"~/"*) NEW_BASE="$HOME${NEW_BASE:1}" ;;
+  esac
+  if [ -d "$NEW_BASE" ]; then
+    BASE=$(CDPATH= cd -- "$NEW_BASE" && pwd) || BASE="$PWD"
+  else
+    echo "[!] Folder not found: $NEW_BASE"
+  fi
+done
+
 # Timestamp
 DATE=$(date +%F_%H%M)
-
-# Output path: evidence number, then a fixed ULC folder
-OUTDIR_BASE=~/Desktop/${EVIDENCE}/ULC
-mkdir -p "$OUTDIR_BASE"
 
 # Never overwrite an earlier run: if this timestamp is already used in the
 # folder, add a number to it (-2, -3, ...)
